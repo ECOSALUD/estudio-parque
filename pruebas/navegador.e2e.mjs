@@ -1,0 +1,148 @@
+// Pruebas en navegador real. Requieren Playwright: npm install --no-save playwright && npx playwright install chromium
+// Por defecto usan un servidor de medición simulado. Con UMAMI_URL y UMAMI_ID se prueban contra un Umami real.
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+
+const { chromium } = createRequire(import.meta.url)('playwright');
+const SITIO = 'https://estudioparque.com.ar';
+const { UMAMI_URL, UMAMI_ID = '00000000-0000-4000-8000-000000000000' } = process.env;
+const TIPOS = { html: 'text/html', css: 'text/css', js: 'text/javascript', svg: 'image/svg+xml' };
+const UMAMI_SIMULADO = `window.umami={track:(name,data)=>fetch('https://analitica.estudioparque.com.ar/api/send',
+  {method:'POST',keepalive:true,body:JSON.stringify({type:'event',payload:{name,data}})})}`;
+
+let navegador;
+before(async () => { navegador = await chromium.launch(); });
+after(() => navegador.close());
+
+async function abrir({ activa = false, ruta = '/', noRastrear = false, ...opciones } = {}) {
+  const contexto = await navegador.newContext({
+    // Umami descarta navegadores automatizados por su User-Agent.
+    userAgent: 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36', ...opciones,
+  });
+  if (noRastrear) await contexto.addInitScript(() => Object.defineProperty(Navigator.prototype, 'doNotTrack', { get: () => '1' }));
+  const envios = [], externas = [], errores = [];
+  await contexto.route('**/*', async (r) => {
+    const url = new URL(r.request().url());
+    if (url.origin === SITIO) {
+      const archivo = new URL(`..${url.pathname === '/' ? '/index.html' : url.pathname}`, import.meta.url);
+      const hay = existsSync(archivo);
+      let cuerpo = readFileSync(hay ? archivo : new URL('../404.html', import.meta.url), 'utf8');
+      if (activa && url.pathname === '/assets/config.js') cuerpo = cuerpo.replace("idSitio: ''", `idSitio: '${UMAMI_ID}'`);
+      return r.fulfill({ status: hay ? 200 : 404, body: cuerpo, contentType: `${TIPOS[hay ? archivo.pathname.split('.').pop() : 'html']}; charset=utf-8` });
+    }
+    externas.push(url.href);
+    if (r.request().method() === 'POST') envios.push(r.request().postDataJSON());
+    if (UMAMI_URL) return r.fulfill({ response: await r.fetch({ url: UMAMI_URL + url.pathname }) });
+    const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
+    return r.fulfill(url.pathname === '/script.js' ? { contentType: 'text/javascript', body: UMAMI_SIMULADO } : { headers: cors, json: {} });
+  });
+  const pagina = await contexto.newPage();
+  pagina.on('pageerror', (e) => errores.push(e.message));
+  pagina.on('console', (m) => { if (m.type() === 'error' && !/404/.test(m.text())) errores.push(m.text()); });
+  await pagina.goto(SITIO + ruta, { waitUntil: 'networkidle' });
+  return { pagina, contexto, envios, externas, errores };
+}
+const eventos = (envios) => envios.map((e) => e.payload).filter((p) => p.name).map(({ name, data }) => ({ name, data }));
+async function alternar(pagina, oculta) {
+  await pagina.evaluate((valor) => {
+    Object.defineProperty(document, 'hidden', { value: valor, configurable: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+  }, oculta);
+  await pagina.waitForTimeout(300);
+}
+const ocultar = (pagina) => alternar(pagina, true);
+
+test('sin identificador no hay medición, ni pedidos externos, ni encuesta', async () => {
+  const { pagina, contexto, externas, errores } = await abrir();
+  await pagina.click('[data-evento=cta_servicios]');
+  assert.deepEqual([externas, errores], [[], []]);
+  assert.equal(await pagina.isVisible('#opinion'), false);
+  await contexto.close();
+});
+
+test('con medición activa registra clics, preguntas, opinión y tiempo por sección', async () => {
+  const { pagina, contexto, envios, errores } = await abrir({ activa: true });
+  await pagina.waitForTimeout(2500);
+  await pagina.click('[data-evento=cta_servicios]');
+  await pagina.click('[data-pregunta=honorarios] summary');
+  await pagina.click('[data-opinion=si]');
+  assert.equal(await pagina.innerText('#opinion [role=status]'), '¡Gracias por tu respuesta!');
+  await ocultar(pagina);
+  const recibidos = eventos(envios);
+  const buscar = (n) => recibidos.filter((e) => e.name === n);
+  assert.equal(buscar('cta_servicios').length, 1);
+  assert.deepEqual(buscar('pregunta_abierta').map((e) => e.data), [{ pregunta: 'honorarios' }]);
+  assert.deepEqual(buscar('opinion').map((e) => e.data), [{ util: 'si' }]);
+  const inicio = buscar('tiempo_activo').find((e) => e.data.seccion === 'inicio');
+  assert.ok(inicio?.data.segundos >= 2 && inicio.data.segundos <= 4, JSON.stringify(recibidos));
+  assert.deepEqual(errores, []);
+  await contexto.close();
+});
+
+test('la pestaña en segundo plano no suma tiempo', async () => {
+  const { pagina, contexto, envios } = await abrir({ activa: true });
+  const segundos = () => eventos(envios).filter((e) => e.name === 'tiempo_activo').reduce((s, e) => s + e.data.segundos, 0);
+  await pagina.waitForTimeout(1500);
+  await ocultar(pagina);
+  const antes = segundos();
+  assert.ok(antes >= 1);
+  await pagina.waitForTimeout(3000); // 3 s oculta
+  await alternar(pagina, false); // vuelve apenas 0,3 s
+  await ocultar(pagina);
+  assert.equal(segundos(), antes);
+  await contexto.close();
+});
+
+test('la inactividad no suma tiempo', async () => {
+  const contexto = await navegador.newContext();
+  const pagina = await contexto.newPage();
+  await pagina.clock.install();
+  const envios = [];
+  await contexto.exposeFunction('anotar', (name, data) => { envios.push({ name, data }); });
+  await contexto.route('**/*', (r) => {
+    const { pathname, origin } = new URL(r.request().url());
+    if (origin !== SITIO) return r.fulfill({ contentType: 'text/javascript', body: 'window.umami={track:window.anotar}' });
+    let body = readFileSync(new URL(`..${pathname === '/' ? '/index.html' : pathname}`, import.meta.url), 'utf8');
+    if (pathname === '/assets/config.js') body = body.replace("idSitio: ''", "idSitio: 'x'");
+    return r.fulfill({ body, contentType: TIPOS[pathname.split('.').pop()] ?? 'text/html' });
+  });
+  await pagina.goto(SITIO + '/', { waitUntil: 'networkidle' });
+  await pagina.clock.runFor(120_000);
+  await pagina.evaluate(() => {
+    Object.defineProperty(document, 'hidden', { value: true, configurable: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await pagina.evaluate(() => 0);
+  const total = envios.filter((e) => e.name === 'tiempo_activo').reduce((s, e) => s + e.data.segundos, 0);
+  assert.ok(total >= 28 && total <= 31, `120 s sin interacción contaron ${total} s`);
+  await contexto.close();
+});
+
+test('respeta «No rastrear»', async () => {
+  const { contexto, externas } = await abrir({ activa: true, noRastrear: true });
+  assert.deepEqual(externas, []);
+  await contexto.close();
+});
+
+test('el tema elegido se aplica y se recuerda', async () => {
+  const { pagina, contexto } = await abrir({ colorScheme: 'light' });
+  const fondo = () => pagina.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  assert.equal(await fondo(), 'rgb(250, 248, 241)');
+  await pagina.click('#tema');
+  await pagina.reload();
+  assert.equal(await fondo(), 'rgb(16, 32, 27)');
+  assert.equal(await pagina.innerText('#tema'), 'Modo claro');
+  await contexto.close();
+});
+
+test('sin desborde horizontal en 320 px y con página 404 propia', async () => {
+  for (const ruta of ['/', '/privacidad.html', '/no-existe']) {
+    const { pagina, contexto, errores } = await abrir({ ruta, viewport: { width: 320, height: 640 } });
+    assert.ok(await pagina.evaluate(() => document.documentElement.scrollWidth <= innerWidth), ruta);
+    if (ruta === '/no-existe') assert.match(await pagina.innerText('h1'), /No encontramos/);
+    assert.deepEqual(errores, []);
+    await contexto.close();
+  }
+});

@@ -1,0 +1,15 @@
+# Cambios
+
+## [0.2.0] - Sin publicar
+
+### Agregado
+- Analítica autohospedada opcional (Umami), apagada hasta configurar `idSitio`.
+- Respaldo diario verificado por restauración y retención de 14 meses.
+- Modo oscuro, página de privacidad, página 404, sitemap y metadatos para compartir.
+- Pruebas, integración continua, documentación y matriz de cumplimiento.
+
+### Cambiado
+- Los estilos pasan de `index.html` a `assets/estilos.css` para aplicar una política de contenido estricta.
+
+## [0.1.0] - 2026-12-09
+- Publicación inicial del sitio.

@@ -1,0 +1,20 @@
+name: Pruebas
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm test
+      - run: npm install --no-save playwright && npx playwright install --with-deps chromium
+      - run: npm run e2e
+      - run: docker compose -f infra/analitica/docker-compose.yml config --quiet
+        env: { POSTGRES_PASSWORD: prueba, APP_SECRET: prueba }

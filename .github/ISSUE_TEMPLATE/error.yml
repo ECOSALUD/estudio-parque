@@ -1,0 +1,12 @@
+name: Error
+description: Algo no funciona como debería
+labels: [bug]
+body:
+  - type: textarea
+    attributes: { label: Qué pasó y qué esperabas, description: No incluyas datos personales ni de clientes. }
+    validations: { required: true }
+  - type: input
+    attributes: { label: Dispositivo y navegador }
+  - type: dropdown
+    attributes: { label: Impacto, options: [Bajo, Medio, Alto] }
+    validations: { required: true }
