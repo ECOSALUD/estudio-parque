@@ -2,7 +2,7 @@
 
 ## Objetivo y alcance
 
-Presentar los servicios del estudio y llevar a los visitantes a una consulta. Quedan fuera del alcance actual: cuentas de clientes, formularios, documentos y cualquier dato fiscal o personal.
+Presentar los servicios del estudio y llevar a los visitantes a una consulta. Quedan fuera del alcance actual: cuentas de clientes, almacenamiento de consultas, documentos y cualquier dato fiscal o personal.
 
 ```mermaid
 flowchart LR
@@ -25,7 +25,7 @@ Si la analítica se cae, el sitio sigue funcionando igual.
 | `assets/estilos.css` | Estilos; los colores de cada tema son variables en `:root` |
 | `assets/tema.js` | Modo claro y oscuro |
 | `assets/config.js` | Versión, canales de contacto e identificador de medición |
-| `assets/consulta.js` | Guía de preparación y botones de contacto |
+| `assets/consulta.js` | Guía de preparación, botones de contacto y formulario. No guarda datos: arma el mensaje y abre WhatsApp o el correo |
 | `assets/medicion.js` | Eventos y tiempo activo |
 | `infra/analitica` | Umami, PostgreSQL, mantenimiento y túnel opcional |
 | `_config.yml` | Excluye de la publicación lo que no es la web |

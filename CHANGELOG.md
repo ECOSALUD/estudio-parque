@@ -1,6 +1,11 @@
 # Cambios
 
-## [0.3.0] - Sin publicar
+## [0.4.0] - Sin publicar
+
+### Agregado
+- Ventanita flotante con formulario de consulta (nombre, correo, teléfono, tipo y consulta), visible solo con datos de contacto cargados. Arma el mensaje y lo abre en WhatsApp o correo.
+
+## [0.3.0] - 2026-12-30
 
 ### Agregado
 - Secciones «Cómo trabajamos» y «¿Qué conviene tener a mano?», con una guía según la situación del visitante.

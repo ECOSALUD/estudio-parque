@@ -151,13 +151,41 @@ test('sin JavaScript se ven todas las listas', async () => {
 test('los botones de contacto aparecen solo con datos cargados', async () => {
   const vacio = await abrir();
   assert.equal(await vacio.pagina.isVisible('#canales'), false);
+  assert.equal(await vacio.pagina.isVisible('#ventanita'), false);
   await vacio.contexto.close();
   const { pagina, contexto } = await abrir({ contacto: "contacto: { whatsapp: '5491100000000', correo: 'prueba@example.com' }" });
   assert.equal(await pagina.getByText('Próximamente').count(), 0);
   await pagina.getByLabel('Vendo por internet').check();
-  const wa = await pagina.getByRole('link', { name: 'Escribir por WhatsApp' }).getAttribute('href');
+  const canales = pagina.locator('#canales');
+  const wa = await canales.getByRole('link', { name: 'Escribir por WhatsApp' }).getAttribute('href');
   assert.ok(wa.startsWith('https://wa.me/5491100000000?text=') && decodeURIComponent(wa).includes('Vendo por internet'));
-  assert.match(await pagina.getByRole('link', { name: 'Enviar un correo' }).getAttribute('href'), /^mailto:prueba@example\.com\?subject=/);
+  assert.match(await canales.getByRole('link', { name: 'Enviar un correo' }).getAttribute('href'), /^mailto:prueba@example\.com\?subject=/);
+  await contexto.close();
+});
+
+test('el formulario valida, arma el mensaje y no manda lo escrito a la medición', async () => {
+  const { pagina, contexto, envios, errores } = await abrir({ activa: true, contacto: "contacto: { whatsapp: '5491100000000', correo: '' }" });
+  const enviar = pagina.getByRole('button', { name: 'Enviar por WhatsApp' });
+  await pagina.click('#ventanita summary');
+  await pagina.getByLabel('Nombre').fill('Persona de prueba');
+  await pagina.getByLabel('Tipo de consulta').selectOption('Impuestos');
+  await pagina.locator('textarea').fill('Texto & prueba');
+  await enviar.click();
+  assert.equal(await pagina.locator('[name=correo]').evaluate((c) => c.validationMessage), 'Dejá un correo o un teléfono.');
+  assert.equal(contexto.pages().length, 1);
+  await pagina.getByLabel('Teléfono').fill('11 0000-0000');
+  const [nueva] = await Promise.all([contexto.waitForEvent('page'), enviar.click()]);
+  await nueva.waitForURL(/wa\.me/);
+  const url = new URL(nueva.url());
+  assert.equal(url.pathname, '/5491100000000');
+  assert.equal(url.searchParams.get('text'), 'Nombre: Persona de prueba\nTeléfono: 11 0000-0000\nTipo de consulta: Impuestos\nConsulta: Texto & prueba');
+  await pagina.waitForTimeout(300);
+  assert.equal(eventos(envios).filter((e) => e.name === 'contacto_whatsapp').length, 1);
+  assert.doesNotMatch(JSON.stringify(envios), /Persona|0000-0000|Texto/);
+  await pagina.bringToFront();
+  await pagina.locator('textarea').press('Escape');
+  assert.equal(await enviar.isVisible(), false);
+  assert.deepEqual(errores, []);
   await contexto.close();
 });
 

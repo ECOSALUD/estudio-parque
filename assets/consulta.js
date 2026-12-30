@@ -8,35 +8,74 @@
   var copiado = document.getElementById('copiado');
   var enlaces = [];
 
+  var ventanita = document.getElementById('ventanita');
+  var formulario = document.getElementById('consulta');
+
   function elegida() {
     var valor = opciones.querySelector('input:checked').value;
     return document.querySelector('[data-lista="' + valor + '"]');
   }
   function titulo() { return elegida().querySelector('h3').textContent; }
 
-  function agregarCanal(texto, evento, armarUrl) {
+  function saludo() { return 'Hola, quiero coordinar una reunión de orientación. Mi situación: ' + titulo() + '.'; }
+  function redactar() {
+    var datos = new FormData(formulario);
+    return [['Nombre', 'nombre'], ['Correo', 'correo'], ['Teléfono', 'telefono'], ['Tipo de consulta', 'tipo'], ['Consulta', 'consulta']]
+      .filter(function (campo) { return datos.get(campo[1]).trim(); })
+      .map(function (campo) { return campo[0] + ': ' + datos.get(campo[1]).trim(); }).join('\n');
+  }
+  function crearEnlace(texto, evento) {
     var enlace = document.createElement('a');
     enlace.className = 'btn';
     enlace.textContent = texto;
     enlace.dataset.evento = evento;
-    canales.append(enlace, ' ');
-    enlaces.push(function () { enlace.href = armarUrl(); });
+    return enlace;
   }
-  function mensaje() { return 'Hola, quiero coordinar una reunión de orientación. Mi situación: ' + titulo() + '.'; }
+
+  // Cada canal suma un enlace directo en «Contacto» y un botón de envío en el formulario.
+  function agregarCanal(nombre, evento, armarUrl) {
+    var enlace = crearEnlace(nombre === 'WhatsApp' ? 'Escribir por WhatsApp' : 'Enviar un correo', evento);
+    canales.append(enlace, ' ');
+    enlaces.push(function () { enlace.href = armarUrl(saludo()); });
+
+    var boton = document.createElement('button');
+    boton.className = 'btn';
+    boton.textContent = 'Enviar por ' + nombre;
+    document.getElementById('enviar').append(boton);
+    boton.addEventListener('click', function (e) {
+      e.preventDefault();
+      var correo = formulario.elements.correo;
+      var sinDatos = !correo.value.trim() && !formulario.elements.telefono.value.trim();
+      correo.setCustomValidity(sinDatos ? 'Dejá un correo o un teléfono.' : '');
+      if (!formulario.reportValidity()) return;
+      // Un enlace temporal abre la aplicación y registra solo el evento, nunca lo escrito.
+      var salida = crearEnlace('', evento);
+      salida.href = armarUrl(redactar());
+      if (nombre === 'WhatsApp') { salida.target = '_blank'; salida.rel = 'noopener'; }
+      document.body.append(salida);
+      salida.click();
+      salida.remove();
+    });
+  }
 
   if (contacto.whatsapp) {
-    agregarCanal('Escribir por WhatsApp', 'contacto_whatsapp', function () {
-      return 'https://wa.me/' + contacto.whatsapp + '?text=' + encodeURIComponent(mensaje());
+    agregarCanal('WhatsApp', 'contacto_whatsapp', function (texto) {
+      return 'https://wa.me/' + contacto.whatsapp + '?text=' + encodeURIComponent(texto);
     });
   }
   if (contacto.correo) {
-    agregarCanal('Enviar un correo', 'contacto_correo', function () {
-      return 'mailto:' + contacto.correo + '?subject=' + encodeURIComponent('Consulta desde el sitio') + '&body=' + encodeURIComponent(mensaje());
+    agregarCanal('correo', 'contacto_correo', function (texto) {
+      return 'mailto:' + contacto.correo + '?subject=' + encodeURIComponent('Consulta desde el sitio') + '&body=' + encodeURIComponent(texto.replace(/\n/g, '\r\n'));
     });
   }
   if (enlaces.length) {
     canales.previousElementSibling.textContent = 'Escribinos y coordinamos una reunión de orientación, virtual o presencial.';
     canales.hidden = false;
+    ventanita.hidden = false;
+    formulario.addEventListener('input', function () { formulario.elements.correo.setCustomValidity(''); });
+    ventanita.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && ventanita.open) { ventanita.open = false; ventanita.querySelector('summary').focus(); }
+    });
   }
 
   function actualizar() {

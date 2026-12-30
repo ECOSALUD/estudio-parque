@@ -64,6 +64,26 @@
 <p role="status"></p>
 </section>
 </main>
+<details class="ventanita" id="ventanita" hidden>
+<summary data-evento="abrir_ventanita">Consultanos</summary>
+<form id="consulta" autocomplete="on">
+<p><strong>Contanos qué necesitás.</strong> Dejá un correo o un teléfono para responderte.</p>
+<label>Nombre<input name="nombre" autocomplete="name" maxlength="80" required></label>
+<label>Correo<input name="correo" type="email" autocomplete="email" maxlength="120"></label>
+<label>Teléfono<input name="telefono" type="tel" autocomplete="tel" maxlength="30"></label>
+<label>Tipo de consulta<select name="tipo" required>
+<option value="">Elegí una opción</option>
+<option>Monotributo</option>
+<option>Impuestos</option>
+<option>E-commerce</option>
+<option>Asesoramiento contable</option>
+<option>Otra consulta</option>
+</select></label>
+<label>Consulta<textarea name="consulta" rows="3" maxlength="1000" required></textarea></label>
+<p class="nota">Se abre tu WhatsApp o correo con el mensaje listo para que lo envíes. No incluyas claves. <a href="/privacidad.html">Privacidad</a></p>
+<div id="enviar"></div>
+</form>
+</details>
 <footer>Estudio Parque · Buenos Aires, Argentina · <a href="/privacidad.html">Privacidad</a></footer>
 </body>
 </html>

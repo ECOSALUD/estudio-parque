@@ -52,3 +52,15 @@ h2.chico{font-size:26px}
 .listas h3{margin-top:0}
 .oficiales{margin:40px 0 0}
 .acciones{margin-top:20px}
+.ventanita{position:fixed;right:16px;bottom:16px;z-index:2;border:0;padding:0;display:flex;flex-direction:column;align-items:flex-end}
+.ventanita summary{list-style:none;width:max-content;margin-left:auto;background:#183c33;color:#faf8f1;border:2px solid #e6d9ae;border-radius:28px;padding:12px 22px}
+.ventanita summary::-webkit-details-marker{display:none}
+.ventanita[open] summary::after{content:" ×"}
+.ventanita form{box-sizing:border-box;max-height:calc(100dvh - 100px);overflow:auto;position:absolute;right:0;bottom:calc(100% + 10px);width:min(320px,calc(100vw - 32px));background:var(--fondo);border:1px solid var(--borde-control);border-radius:8px;padding:18px;box-shadow:0 8px 30px #0005}
+.ventanita p{margin:0 0 14px}
+.ventanita label{display:block;font-size:14px;font-weight:600;margin-bottom:10px}
+.ventanita input,.ventanita select,.ventanita textarea{display:block;width:100%;font:16px/1.4 system-ui,sans-serif;color:var(--texto);background:var(--fondo);border:1px solid var(--borde-control);border-radius:4px;padding:8px}
+.ventanita :is(input,select,textarea):focus-visible{outline:3px solid var(--foco)}
+.ventanita .nota{font-size:13px}
+.ventanita .btn{display:block;width:100%;margin-top:8px}
+body:has(.ventanita:not([hidden])) footer{padding-bottom:110px}
