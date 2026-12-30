@@ -17,12 +17,13 @@
   guion.addEventListener('load', activar);
   document.head.appendChild(guion); // si el servidor no responde, el sitio sigue igual
 
+  function t(es, en) { return document.documentElement.lang === 'en' ? en : es; }
   function registrar(nombre, datos) { window.umami.track(nombre, datos); }
 
   function activar() {
     if (!window.umami) return;
     var estado = document.getElementById('estado-medicion');
-    if (estado) estado.textContent = 'La medición está activa en esta visita.';
+    if (estado) estado.textContent = t('La medición está activa en esta visita.', 'Measurement is active for this visit.');
     medirTiempo();
 
     document.addEventListener('click', function (e) {
@@ -43,7 +44,7 @@
       if (!valor) return;
       registrar('opinion', { util: valor });
       opinion.querySelector('div').hidden = true;
-      opinion.querySelector('[role=status]').textContent = '¡Gracias por tu respuesta!';
+      opinion.querySelector('[role=status]').textContent = t('¡Gracias por tu respuesta!', 'Thanks for your answer!');
     });
   }
 
