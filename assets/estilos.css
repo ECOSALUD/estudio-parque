@@ -64,3 +64,4 @@ h2.chico{font-size:26px}
 .ventanita .nota{font-size:13px}
 .ventanita .btn{display:block;width:100%;margin-top:8px}
 body:has(.ventanita:not([hidden])) footer{padding-bottom:110px}
+#enviar{position:sticky;bottom:-18px;background:var(--fondo);padding:4px 0 18px;margin-bottom:-18px}
