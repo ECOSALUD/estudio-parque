@@ -1,0 +1,14 @@
+{
+  "name": "estudio-parque",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Sitio web oficial de Estudio Parque",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "python3 -m http.server 8080 --bind 127.0.0.1",
+    "test": "node --test pruebas/sitio.test.mjs",
+    "e2e": "node --test pruebas/navegador.e2e.mjs",
+    "cumplimiento": "node herramientas/cumplimiento.mjs"
+  }
+}

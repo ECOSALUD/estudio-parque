@@ -1,0 +1,3 @@
+# GitHub Pages publica la raíz del repositorio: esto deja fuera del sitio lo que no es la web.
+title: Estudio Parque
+exclude: [README.md, AGENTS.md, CLAUDE.md, CONTRIBUTING.md, SECURITY.md, CHANGELOG.md, package.json, docs, infra, pruebas, herramientas, vendor, node_modules]

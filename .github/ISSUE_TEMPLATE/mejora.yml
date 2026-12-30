@@ -1,0 +1,11 @@
+name: Mejora
+description: Propuesta de funcionalidad o de usabilidad
+labels: [enhancement]
+body:
+  - type: textarea
+    attributes: { label: Qué problema resuelve }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: Propuesta y criterio de aceptación }
+  - type: dropdown
+    attributes: { label: Prioridad, options: [Baja, Media, Alta] }

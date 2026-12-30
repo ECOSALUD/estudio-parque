@@ -1,0 +1,86 @@
+# Analítica autohospedada de Estudio Parque: Umami + PostgreSQL + respaldos verificados.
+# Uso: ver docs/OPERACION.md. Primera instalación: ./instalar.sh
+name: estudio-parque-analitica
+
+x-registros: &registros
+  driver: json-file
+  options: { max-size: "10m", max-file: "3" }
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: umami
+      POSTGRES_USER: umami
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?falta en .env}
+      TZ: UTC
+    volumes:
+      - datos:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U umami -d umami"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    logging: *registros
+
+  umami:
+    image: umamisoftware/umami:3.5.1
+    restart: unless-stopped
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      DATABASE_URL: postgresql://umami:${POSTGRES_PASSWORD}@db:5432/umami
+      APP_SECRET: ${APP_SECRET:?falta en .env}
+      DISABLE_TELEMETRY: "1"
+      # Detrás de Cloudflare Tunnel, la IP real llega en este encabezado.
+      CLIENT_IP_HEADER: cf-connecting-ip
+    ports:
+      # Solo local: hacia Internet se publica por el túnel, nunca abriendo el puerto.
+      - "127.0.0.1:${UMAMI_PUERTO:-3000}:3000"
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:3000/api/heartbeat').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))\""]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+    logging: *registros
+
+  mantenimiento:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    depends_on:
+      umami: { condition: service_healthy }
+    entrypoint: ["/bin/sh", "/mantenimiento.sh"]
+    command: ["ciclo"]
+    environment:
+      PGHOST: db
+      PGUSER: umami
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: umami
+      RESPALDOS_DIAS: ${RESPALDOS_DIAS:-30}
+      RETENCION_MESES: ${RETENCION_MESES:-14}
+    volumes:
+      - ./mantenimiento.sh:/mantenimiento.sh:ro
+      - ${RESPALDOS_DIR:-./respaldos}:/respaldos
+    healthcheck:
+      # Falla si no hubo un ciclo completo y exitoso en las últimas 26 horas.
+      test: ["CMD-SHELL", "find /respaldos/ultimo-exito -mmin -1560 | grep -q ."]
+      interval: 5m
+      start_period: 2m
+    logging: *registros
+
+  tunel:
+    # Opcional: docker compose --profile tunel up -d
+    profiles: ["tunel"]
+    image: cloudflare/cloudflared:2026.12.2
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
+    depends_on:
+      umami: { condition: service_healthy }
+    logging: *registros
+
+volumes:
+  datos:
