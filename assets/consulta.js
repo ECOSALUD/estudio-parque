@@ -11,16 +11,18 @@
   var ventanita = document.getElementById('ventanita');
   var formulario = document.getElementById('consulta');
 
+  function t(es, en) { return document.documentElement.lang === 'en' ? en : es; }
   function elegida() {
     var valor = opciones.querySelector('input:checked').value;
     return document.querySelector('[data-lista="' + valor + '"]');
   }
   function titulo() { return elegida().querySelector('h3').textContent; }
 
-  function saludo() { return 'Hola, quiero coordinar una reunión de orientación. Mi situación: ' + titulo() + '.'; }
+  function saludo() { return t('Hola, quiero coordinar una reunión de orientación. Mi situación: ', 'Hello, I would like to arrange an introductory meeting. My situation: ') + titulo() + '.'; }
   function redactar() {
     var datos = new FormData(formulario);
-    return [['Nombre', 'nombre'], ['Correo', 'correo'], ['Teléfono', 'telefono'], ['Tipo de consulta', 'tipo'], ['Consulta', 'consulta']]
+    return [[t('Nombre', 'Name'), 'nombre'], [t('Correo', 'Email'), 'correo'], [t('Teléfono', 'Phone'), 'telefono'],
+      [t('Tipo de consulta', 'Type of inquiry'), 'tipo'], [t('Consulta', 'Question'), 'consulta']]
       .filter(function (campo) { return datos.get(campo[1]).trim(); })
       .map(function (campo) { return campo[0] + ': ' + datos.get(campo[1]).trim(); }).join('\n');
   }
@@ -34,19 +36,19 @@
 
   // Cada canal suma un enlace directo en «Contacto» y un botón de envío en el formulario.
   function agregarCanal(nombre, evento, armarUrl) {
-    var enlace = crearEnlace(nombre === 'WhatsApp' ? 'Escribir por WhatsApp' : 'Enviar un correo', evento);
+    var enlace = crearEnlace(nombre === 'WhatsApp' ? t('Escribir por WhatsApp', 'Message us on WhatsApp') : t('Enviar un correo', 'Send an email'), evento);
     canales.append(enlace, ' ');
     enlaces.push(function () { enlace.href = armarUrl(saludo()); });
 
     var boton = document.createElement('button');
     boton.className = 'btn';
-    boton.textContent = 'Enviar por ' + nombre;
+    boton.textContent = t('Enviar por ', 'Send by ') + nombre;
     document.getElementById('enviar').append(boton);
     boton.addEventListener('click', function (e) {
       e.preventDefault();
       var correo = formulario.elements.correo;
       var sinDatos = !correo.value.trim() && !formulario.elements.telefono.value.trim();
-      correo.setCustomValidity(sinDatos ? 'Dejá un correo o un teléfono.' : '');
+      correo.setCustomValidity(sinDatos ? t('Dejá un correo o un teléfono.', 'Leave an email or a phone number.') : '');
       if (!formulario.reportValidity()) return;
       // Un enlace temporal abre la aplicación y registra solo el evento, nunca lo escrito.
       var salida = crearEnlace('', evento);
@@ -64,12 +66,12 @@
     });
   }
   if (contacto.correo) {
-    agregarCanal('correo', 'contacto_correo', function (texto) {
-      return 'mailto:' + contacto.correo + '?subject=' + encodeURIComponent('Consulta desde el sitio') + '&body=' + encodeURIComponent(texto.replace(/\n/g, '\r\n'));
+    agregarCanal(t('correo', 'email'), 'contacto_correo', function (texto) {
+      return 'mailto:' + contacto.correo + '?subject=' + encodeURIComponent(t('Consulta desde el sitio', 'Inquiry from the website')) + '&body=' + encodeURIComponent(texto.replace(/\n/g, '\r\n'));
     });
   }
   if (enlaces.length) {
-    canales.previousElementSibling.textContent = 'Escribinos y coordinamos una reunión de orientación, virtual o presencial.';
+    canales.previousElementSibling.textContent = t('Escribinos y coordinamos una reunión de orientación, virtual o presencial.', 'Write to us and we will arrange an introductory meeting, online or in person.');
     canales.hidden = false;
     ventanita.hidden = false;
     formulario.addEventListener('input', function () { formulario.elements.correo.setCustomValidity(''); });
@@ -93,8 +95,8 @@
     boton.addEventListener('click', function () {
       var renglones = Array.from(elegida().querySelectorAll('li'), function (li) { return '- ' + li.textContent; });
       navigator.clipboard.writeText([titulo()].concat(renglones).join('\n')).then(
-        function () { copiado.textContent = 'Lista copiada.'; },
-        function () { copiado.textContent = 'No se pudo copiar. Seleccioná el texto manualmente.'; });
+        function () { copiado.textContent = t('Lista copiada.', 'List copied.'); },
+        function () { copiado.textContent = t('No se pudo copiar. Seleccioná el texto manualmente.', 'Could not copy. Please select the text manually.'); });
     });
   }
 })();

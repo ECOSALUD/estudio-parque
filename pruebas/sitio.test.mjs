@@ -6,7 +6,7 @@ import { calcular } from '../herramientas/cumplimiento.mjs';
 
 const leer = (ruta) => readFileSync(new URL(`../${ruta}`, import.meta.url), 'utf8');
 const existe = (ruta) => existsSync(new URL(`../${ruta}`, import.meta.url));
-const paginas = ['index.html', 'privacidad.html', '404.html'];
+const paginas = ['index.html', 'privacidad.html', '404.html', 'en/index.html', 'en/privacy.html'];
 const window = {};
 new Function('window', leer('assets/config.js'))(window);
 const config = window.ESTUDIO_PARQUE;
@@ -15,7 +15,7 @@ for (const pagina of paginas) {
   const html = leer(pagina);
 
   test(`${pagina}: estructura básica`, () => {
-    assert.match(html, /<html lang="es-AR">/);
+    assert.ok(html.includes(pagina.startsWith('en/') ? '<html lang="en">' : '<html lang="es-AR">'));
     assert.match(html, /<title>[^<]+<\/title>/);
     assert.match(html, /<meta name="description" content="[^"]+">/);
     assert.equal(html.match(/<h1/g)?.length, 1);
@@ -26,7 +26,7 @@ for (const pagina of paginas) {
     assert.equal(new Set(ids).size, ids.length);
     for (const [, destino] of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
       if (destino.startsWith('#')) assert.ok(ids.includes(destino.slice(1)), destino);
-      else if (destino.startsWith('/')) assert.ok(existe(destino === '/' ? 'index.html' : destino.slice(1)), destino);
+      else if (destino.startsWith('/')) assert.ok(existe(destino.slice(1).replace(/(^|\/)$/, '$1index.html')), destino);
       else assert.ok(['https://estudioparque.com.ar/', 'https://www.arca.gob.ar', 'https://www.agip.gob.ar', 'https://www.argentina.gob.ar'].some((u) => destino.startsWith(u)), `recurso externo inesperado: ${destino}`);
     }
   });
@@ -40,6 +40,16 @@ for (const pagina of paginas) {
   });
 }
 
+test('español e inglés tienen la misma estructura y se enlazan entre sí', () => {
+  const huella = (html) => [...html.slice(html.indexOf('<body>')).matchAll(/<(\w+)|\s(id|name|value|data-(?!evento="idioma)[\w-]+)="([^"]*)"/g)].map((m) => m[1] ?? `${m[2]}=${m[3]}`);
+  assert.deepEqual(huella(leer('en/index.html')), huella(leer('index.html')));
+  for (const [es, en] of [['index.html', 'en/index.html'], ['privacidad.html', 'en/privacy.html']]) {
+    const alternas = (html) => html.match(/<link rel="alternate"[^>]+>/g);
+    assert.equal(alternas(leer(es)).length, 3);
+    assert.deepEqual(alternas(leer(en)), alternas(leer(es)));
+  }
+});
+
 test('se conserva el contenido publicado originalmente', () => {
   const html = leer('index.html');
   for (const texto of ['Monotributo', 'Impuestos', 'E-commerce', 'Asesoramiento contable', '¿Puedo recibir atención virtual?',
@@ -52,13 +62,20 @@ test('versión, dominio y sitemap coinciden', () => {
   assert.equal(config.version, JSON.parse(leer('package.json')).version);
   assert.ok(leer('CHANGELOG.md').includes(`## [${config.version}]`));
   assert.equal(config.medicion.dominios, leer('CNAME').trim());
-  for (const [, url] of leer('sitemap.xml').matchAll(/<loc>https:\/\/estudioparque\.com\.ar\/([^<]*)/g)) assert.ok(existe(url || 'index.html'), url);
+  for (const [, url] of leer('sitemap.xml').matchAll(/<loc>https:\/\/estudioparque\.com\.ar\/([^<]*)/g)) assert.ok(existe(url.replace(/(^|\/)$/, '$1index.html')), url);
 });
 
 test('los datos de contacto, si existen, tienen formato válido', () => {
   const { whatsapp, correo } = config.contacto;
   assert.match(whatsapp, /^(\d{11,15})?$/);
   assert.match(correo, /^([^\s@?&]+@[^\s@?&]+\.[a-z]+)?$/);
+});
+
+test('cada proyecto cargado está completo y usa https', () => {
+  for (const p of config.proyectos) {
+    for (const campo of ['nombre', 'es', 'en']) assert.ok(p[campo]?.trim(), `${p.nombre}: falta ${campo}`);
+    assert.equal(new URL(p.enlace).protocol, 'https:');
+  }
 });
 
 test('lo que no es la web queda fuera de la publicación', () => {

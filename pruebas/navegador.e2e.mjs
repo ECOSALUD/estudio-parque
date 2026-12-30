@@ -16,7 +16,7 @@ let navegador;
 before(async () => { navegador = await chromium.launch(); });
 after(() => navegador.close());
 
-async function abrir({ activa = false, contacto = '', ruta = '/', noRastrear = false, ...opciones } = {}) {
+async function abrir({ activa = false, contacto = "contacto: { whatsapp: '', correo: '' }", proyectos = '', ruta = '/', noRastrear = false, ...opciones } = {}) {
   const contexto = await navegador.newContext({
     // Umami descarta navegadores automatizados por su User-Agent.
     userAgent: 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36', ...opciones,
@@ -26,11 +26,12 @@ async function abrir({ activa = false, contacto = '', ruta = '/', noRastrear = f
   await contexto.route('**/*', async (r) => {
     const url = new URL(r.request().url());
     if (url.origin === SITIO) {
-      const archivo = new URL(`..${url.pathname === '/' ? '/index.html' : url.pathname}`, import.meta.url);
+      const archivo = new URL(`..${url.pathname.replace(/\/$/, '/index.html')}`, import.meta.url);
       const hay = existsSync(archivo);
       let cuerpo = readFileSync(hay ? archivo : new URL('../404.html', import.meta.url), 'utf8');
       if (activa && url.pathname === '/assets/config.js') cuerpo = cuerpo.replace("idSitio: ''", `idSitio: '${UMAMI_ID}'`);
-      if (contacto && url.pathname === '/assets/config.js') cuerpo = cuerpo.replace(/contacto: \{.*\}/, contacto);
+      // Los datos reales de contacto y proyectos nunca se usan en las pruebas.
+      if (url.pathname === '/assets/config.js') cuerpo = cuerpo.replace(/contacto: \{.*\}/, contacto).replace(/proyectos: \[[^]*?\n  \]/, `proyectos: [${proyectos}]`);
       return r.fulfill({ status: hay ? 200 : 404, body: cuerpo, contentType: `${TIPOS[hay ? archivo.pathname.split('.').pop() : 'html']}; charset=utf-8` });
     }
     externas.push(url.href);
@@ -189,6 +190,42 @@ test('el formulario valida, arma el mensaje y no manda lo escrito a la medición
   await contexto.close();
 });
 
+test('el selector cambia de idioma y el formulario responde en inglés', async () => {
+  const { pagina, contexto, errores } = await abrir({ contacto: "contacto: { whatsapp: '5491100000000', correo: '' }" });
+  await pagina.click('.idioma');
+  await pagina.waitForURL(`${SITIO}/en/`);
+  assert.equal(await pagina.innerText('#tema'), 'Dark mode');
+  await pagina.getByLabel('I own a shop').check();
+  assert.match(decodeURIComponent(await pagina.getByRole('link', { name: 'Message us on WhatsApp' }).getAttribute('href')), /My situation: I own a shop\.$/);
+  await pagina.click('#ventanita summary');
+  await pagina.getByLabel('Name').fill('Test');
+  await pagina.getByLabel('Email').fill('test@example.com');
+  await pagina.getByLabel('Type of inquiry').selectOption({ label: 'Taxes (Impuestos)' });
+  await pagina.locator('textarea').fill('Hello');
+  const [nueva] = await Promise.all([contexto.waitForEvent('page'), pagina.getByRole('button', { name: 'Send by WhatsApp' }).click()]);
+  await nueva.waitForURL(/wa\.me/);
+  assert.equal(new URL(nueva.url()).searchParams.get('text'), 'Name: Test\nEmail: test@example.com\nType of inquiry: Taxes (Impuestos)\nQuestion: Hello');
+  await pagina.bringToFront();
+  await pagina.click('#ventanita summary'); // abierta, tapa el encabezado en pantallas bajas
+  await pagina.click('.idioma');
+  await pagina.waitForURL(`${SITIO}/`);
+  assert.deepEqual(errores, []);
+  await contexto.close();
+});
+
+test('«Otros proyectos» aparece solo con datos y en el idioma de la página', async () => {
+  const vacio = await abrir();
+  assert.equal(await vacio.pagina.isVisible('#proyectos'), false);
+  assert.equal(await vacio.pagina.isVisible('#nav-proyectos'), false);
+  await vacio.contexto.close();
+  const { pagina, contexto } = await abrir({ ruta: '/en/', proyectos: "{ nombre: 'Demo <b>', es: 'Hola', en: 'Hello', enlace: 'https://example.com/' }" });
+  assert.equal(await pagina.innerText('#proyectos h3'), 'Demo <b>'); // el texto no se interpreta como HTML
+  assert.equal(await pagina.innerText('#proyectos .tile p'), 'Hello');
+  assert.equal(await pagina.getAttribute('#proyectos .tile a', 'href'), 'https://example.com/');
+  assert.equal(await pagina.isVisible('#nav-proyectos'), true);
+  await contexto.close();
+});
+
 test('el tema elegido se aplica y se recuerda', async () => {
   const { pagina, contexto } = await abrir({ colorScheme: 'light' });
   const fondo = () => pagina.evaluate(() => getComputedStyle(document.body).backgroundColor);
@@ -201,7 +238,7 @@ test('el tema elegido se aplica y se recuerda', async () => {
 });
 
 test('sin desborde horizontal en 320 px y con página 404 propia', async () => {
-  for (const ruta of ['/', '/privacidad.html', '/no-existe']) {
+  for (const ruta of ['/', '/privacidad.html', '/en/', '/en/privacy.html', '/no-existe']) {
     const { pagina, contexto, errores } = await abrir({ ruta, viewport: { width: 320, height: 640 } });
     assert.ok(await pagina.evaluate(() => document.documentElement.scrollWidth <= innerWidth), ruta);
     if (ruta === '/no-existe') assert.match(await pagina.innerText('h1'), /No encontramos/);

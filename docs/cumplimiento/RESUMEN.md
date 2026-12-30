@@ -6,7 +6,7 @@ Generado por `npm run cumplimiento` a partir de `matriz.json`. No editar a mano.
 
 | Categoría | Implementado | Verificado |
 |---|---|---|
-| **General** | 59 % (20/34) | 41 % (14/34) |
+| **General** | 65 % (22/34) | 47 % (16/34) |
 | Analítica | 57 % (4/7) | 43 % (3/7) |
 | Auditoría | 0 % (0/1) | 0 % (0/1) |
 | Trazabilidad | — | — |
@@ -15,7 +15,7 @@ Generado por `npm run cumplimiento` a partir de `matriz.json`. No editar a mano.
 | Observabilidad | 50 % (2/4) | 50 % (2/4) |
 | Documentos | — | — |
 | Interoperabilidad | — | — |
-| Experiencia | 25 % (1/4) | 25 % (1/4) |
+| Experiencia | 75 % (3/4) | 75 % (3/4) |
 | Feedback | 100 % (2/2) | 50 % (1/2) |
 | Calidad | 100 % (2/2) | 100 % (2/2) |
 | Infraestructura | 100 % (1/1) | 0 % (0/1) |
@@ -54,8 +54,8 @@ Generado por `npm run cumplimiento` a partir de `matriz.json`. No editar a mano.
 | API propia | Interoperabilidad | No aplica | — | No aplica | No hay servicios que exponer | — | — | — |
 | Diseño adaptable, modo claro y oscuro | Experiencia | Aplica | Media | Verificado | assets/estilos.css, pruebas/navegador.e2e.mjs | Bajo | Titular del proyecto | 0.2 |
 | Accesibilidad WCAG 2.2 AA | Experiencia | Aplica | Media | En desarrollo | Análisis automático con axe sin infracciones; falta revisión manual con lector de pantalla | Medio | Titular del proyecto | 0.4 |
-| Canal de contacto | Experiencia | Aplica | Alta | En desarrollo | Botones de WhatsApp y correo hechos y probados; faltan los datos del estudio | Alto | Titular del proyecto | 0.4 |
-| Versión en inglés | Experiencia | Aplica | Baja | Diferido con justificación | Sin demanda identificada; el público es local | Bajo | Titular del proyecto | — |
+| Canal de contacto | Experiencia | Aplica | Alta | Verificado | assets/config.js, assets/consulta.js, pruebas/navegador.e2e.mjs | Bajo | Titular del proyecto | 0.4 |
+| Versión en inglés | Experiencia | Aplica | Baja | Verificado | en/index.html, en/privacy.html, pruebas/navegador.e2e.mjs | Bajo | Titular del proyecto | 0.4 |
 | Opinión de visitantes | Feedback | Aplica | Media | Verificado | index.html, pruebas/navegador.e2e.mjs | Bajo | Titular del proyecto | 0.2 |
 | Clasificación de sugerencias y errores | Feedback | Aplica | Media | Implementado | .github/ISSUE_TEMPLATE/error.yml, .github/ISSUE_TEMPLATE/mejora.yml | Bajo | Titular del proyecto | 0.2 |
 | Pruebas estáticas y de navegador | Calidad | Aplica | Alta | Verificado | pruebas/sitio.test.mjs, pruebas/navegador.e2e.mjs | Bajo | Titular del proyecto | 0.2 |

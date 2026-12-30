@@ -22,10 +22,12 @@ Si la analítica se cae, el sitio sigue funcionando igual.
 | Componente | Función |
 |---|---|
 | `index.html`, `privacidad.html`, `404.html` | Páginas |
+| `en/` | Versión en inglés, con la misma estructura que la española |
 | `assets/estilos.css` | Estilos; los colores de cada tema son variables en `:root` |
 | `assets/tema.js` | Modo claro y oscuro |
-| `assets/config.js` | Versión, canales de contacto e identificador de medición |
+| `assets/config.js` | Versión, contacto, otros proyectos e identificador de medición |
 | `assets/consulta.js` | Guía de preparación, botones de contacto y formulario. No guarda datos: arma el mensaje y abre WhatsApp o el correo |
+| `assets/proyectos.js` | Tarjetas de «Otros proyectos» |
 | `assets/medicion.js` | Eventos y tiempo activo |
 | `infra/analitica` | Umami, PostgreSQL, mantenimiento y túnel opcional |
 | `_config.yml` | Excluye de la publicación lo que no es la web |
