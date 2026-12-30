@@ -1,6 +1,8 @@
 // Configuración pública del sitio. No poner secretos: cualquiera puede leer este archivo.
 window.ESTUDIO_PARQUE = {
-  version: '0.2.0',
+  version: '0.3.0',
+  // Vacío = no se muestra. WhatsApp: solo números con código de país y área, por ejemplo 54911XXXXXXXX.
+  contacto: { whatsapp: '', correo: '' },
   medicion: {
     // Vacío = medición apagada. Lo entrega infra/analitica/instalar.sh.
     idSitio: '',

@@ -1,6 +1,13 @@
 # Cambios
 
-## [0.2.0] - Sin publicar
+## [0.3.0] - Sin publicar
+
+### Agregado
+- Secciones «Cómo trabajamos» y «¿Qué conviene tener a mano?», con una guía según la situación del visitante.
+- Enlaces a sitios oficiales.
+- Botones de WhatsApp y correo, ocultos hasta cargar los datos en `assets/config.js`.
+
+## [0.2.0] - 2026-12-30
 
 ### Agregado
 - Analítica autohospedada opcional (Umami), apagada hasta configurar `idSitio`.
