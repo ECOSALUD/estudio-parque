@@ -90,13 +90,13 @@ nav a:hover,nav a[aria-current]{background-size:100% 2px}
 .privado input{display:block;width:100%;font:16px/1.4 system-ui,sans-serif;color:var(--texto);background:var(--fondo);border:1px solid var(--borde-control);border-radius:4px;padding:10px}
 .privado input:focus-visible{outline:3px solid var(--foco)}
 .privado fieldset{border:1px solid var(--borde);border-radius:5px;padding:8px 20px 20px;margin:0 0 16px}
-@media (max-width:900px){
+@media (max-width:1120px){
 .con-menu nav{display:none;order:3;width:100%;flex-direction:column;gap:0}
 .con-menu.abierto nav{display:flex}
 .con-menu nav a{padding:12px 0;border-top:1px solid var(--borde)}
 #numeros{width:100%;opacity:.45;-webkit-mask:linear-gradient(#0000 40%,#000);mask:linear-gradient(#0000 40%,#000)}
 }
-@media (min-width:901px){#menu{display:none}}
+@media (min-width:1121px){#menu{display:none}}
 @media (prefers-reduced-motion:no-preference){
 @view-transition{navigation:auto}
 @supports (animation-timeline:view()){

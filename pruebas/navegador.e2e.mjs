@@ -279,6 +279,14 @@ test('zona privada: crea, cifra, rechaza una clave incorrecta y abre con la corr
   await contexto.close();
 });
 
+test('el encabezado entra en un renglón desde 500 px', async () => {
+  for (const width of [500, 920, 1121, 1280]) {
+    const { pagina, contexto } = await abrir({ ruta: '/en/', viewport: { width, height: 700 } });
+    assert.ok(await pagina.evaluate(() => document.querySelector('header').offsetHeight) < 100, `${width} px`);
+    await contexto.close();
+  }
+});
+
 test('el tema elegido se aplica y se recuerda', async () => {
   const { pagina, contexto } = await abrir({ colorScheme: 'light' });
   const fondo = () => pagina.evaluate(() => getComputedStyle(document.body).backgroundColor);
