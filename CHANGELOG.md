@@ -1,6 +1,13 @@
 # Cambios
 
-## [0.4.0] - Sin publicar
+## [0.5.0] - Sin publicar
+
+### Agregado
+- Menú desplegable en celular, encabezado fijo y sección actual resaltada.
+- Portada animada: los números pasan del desorden al orden. Aparición de secciones, barra de avance y frases que se tachan. Todo se desactiva con «reducir movimiento».
+- Zona privada en `/privado/`, con el contenido cifrado en el navegador.
+
+## [0.4.0] - 2026-12-30
 
 ### Agregado
 - Versión en inglés en `/en/` y selector de idioma.

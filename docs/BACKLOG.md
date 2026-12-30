@@ -20,6 +20,7 @@ Esfuerzo: S (horas), M (días).
 
 | Tarea | Tipo | Prioridad | Esfuerzo | Criterio de aceptación |
 |---|---|---|---|---|
+| Zona privada con usuarios, revocación y registro de accesos | Historia | Baja | M | Requiere servidor propio con Cloudflare Access o equivalente |
 | Guardar las consultas y seguir su estado | Historia | Media | M | Requiere backend, base de datos, control de spam y retención de datos personales |
 | Solicitud de reuniones en línea | Épica | Media | M | Requiere backend: recién ahí aplican auditoría, roles y tablas maestras |
 | Exportación a `.xlsx` y JSON, y mediana de duración | Historia | Baja | M | Archivo descargable con los indicadores del período |

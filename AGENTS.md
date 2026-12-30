@@ -10,6 +10,7 @@ Este archivo es la fuente única; `CLAUDE.md` lo importa.
 - La CSP prohíbe estilos y scripts en línea. El servidor de medición figura en la CSP de cada página y en `assets/config.js`.
 - Todo cambio de contenido va en español y en inglés (`en/`), con los mismos `id` y atributos `data-*`.
 - Voz: directa, sincera, segura y humilde. Frases cortas. Sin promesas de resultados, logros sin respaldo, política ni insultos.
+- `privado/datos.json` solo admite contenido cifrado. Nunca pedir la clave ni subir la versión legible.
 - El repositorio es público: nada de secretos, datos de clientes ni datos personales.
 - Antes de terminar: `npm test`, y `npm run e2e` si cambió la interfaz o la medición.
 - Al cambiar el estado de un requisito, editar `docs/cumplimiento/matriz.json` y ejecutar `npm run cumplimiento`.

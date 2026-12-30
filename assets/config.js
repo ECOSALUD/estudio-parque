@@ -1,6 +1,6 @@
 // Configuración pública del sitio. No poner secretos: cualquiera puede leer este archivo.
 window.ESTUDIO_PARQUE = {
-  version: '0.4.0',
+  version: '0.5.0',
   // Vacío = no se muestra. WhatsApp: solo números con código de país y área, por ejemplo 54911XXXXXXXX.
   contacto: { whatsapp: '5491150063684', correo: '' },
   // Sin proyectos, la sección «Otros proyectos» no se muestra. Copiar esta línea por cada uno, sin las barras:

@@ -8,7 +8,7 @@ import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const SITIO = 'https://estudioparque.com.ar';
 const { UMAMI_URL, UMAMI_ID = '00000000-0000-4000-8000-000000000000' } = process.env;
-const TIPOS = { html: 'text/html', css: 'text/css', js: 'text/javascript', svg: 'image/svg+xml' };
+const TIPOS = { html: 'text/html', css: 'text/css', js: 'text/javascript', json: 'application/json', svg: 'image/svg+xml' };
 const UMAMI_SIMULADO = `window.umami={track:(name,data)=>fetch('https://analitica.estudioparque.com.ar/api/send',
   {method:'POST',keepalive:true,body:JSON.stringify({type:'event',payload:{name,data}})})}`;
 
@@ -16,7 +16,7 @@ let navegador;
 before(async () => { navegador = await chromium.launch(); });
 after(() => navegador.close());
 
-async function abrir({ activa = false, contacto = "contacto: { whatsapp: '', correo: '' }", proyectos = '', ruta = '/', noRastrear = false, ...opciones } = {}) {
+async function abrir({ activa = false, contacto = "contacto: { whatsapp: '', correo: '' }", proyectos = '', privado = '{}', ruta = '/', noRastrear = false, ...opciones } = {}) {
   const contexto = await navegador.newContext({
     // Umami descarta navegadores automatizados por su User-Agent.
     userAgent: 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36', ...opciones,
@@ -29,6 +29,7 @@ async function abrir({ activa = false, contacto = "contacto: { whatsapp: '', cor
       const archivo = new URL(`..${url.pathname.replace(/\/$/, '/index.html')}`, import.meta.url);
       const hay = existsSync(archivo);
       let cuerpo = readFileSync(hay ? archivo : new URL('../404.html', import.meta.url), 'utf8');
+      if (url.pathname === '/privado/datos.json') cuerpo = privado;
       if (activa && url.pathname === '/assets/config.js') cuerpo = cuerpo.replace("idSitio: ''", `idSitio: '${UMAMI_ID}'`);
       // Los datos reales de contacto y proyectos nunca se usan en las pruebas.
       if (url.pathname === '/assets/config.js') cuerpo = cuerpo.replace(/contacto: \{.*\}/, contacto).replace(/proyectos: \[[^]*?\n  \]/, `proyectos: [${proyectos}]`);
@@ -226,6 +227,66 @@ test('«Otros proyectos» aparece solo con datos y en el idioma de la página', 
   await contexto.close();
 });
 
+test('el menú de celular abre, navega y se cierra', async () => {
+  const { pagina, contexto } = await abrir({ viewport: { width: 390, height: 780 } });
+  const enlace = pagina.locator('nav a[href="#preguntas"]');
+  assert.equal(await enlace.isVisible(), false);
+  await pagina.click('#menu');
+  assert.equal(await pagina.getAttribute('#menu', 'aria-expanded'), 'true');
+  await pagina.keyboard.press('Escape');
+  assert.equal(await enlace.isVisible(), false);
+  await pagina.click('#menu');
+  await enlace.click();
+  assert.equal(await enlace.isVisible(), false);
+  assert.equal(new URL(pagina.url()).hash, '#preguntas');
+  await pagina.locator('nav a[href="#preguntas"][aria-current]').waitFor({ state: 'attached' });
+  await contexto.close();
+});
+
+test('zona privada: crea, cifra, rechaza una clave incorrecta y abre con la correcta', async () => {
+  const clave = 'cinco palabras para una prueba';
+  const nueva = await abrir({ ruta: '/privado/', acceptDownloads: true });
+  await nueva.pagina.click('#crear');
+  await nueva.pagina.getByLabel('Nombre').fill('Proyecto <b>uno</b>');
+  await nueva.pagina.getByLabel('Descripción').fill('Descripción reservada');
+  await nueva.pagina.getByLabel('Enlace').fill('https://example.com/uno');
+  await nueva.pagina.getByLabel('Clave para cifrar').fill(clave);
+  await nueva.pagina.getByLabel('Repetir la clave').fill(clave + 'x');
+  await nueva.pagina.click('#editor .btn');
+  assert.match(await nueva.pagina.locator('[name=repetida]').evaluate((c) => c.validationMessage), /no coinciden/);
+  await nueva.pagina.getByLabel('Repetir la clave').fill(clave);
+  const [descarga] = await Promise.all([nueva.pagina.waitForEvent('download'), nueva.pagina.click('#editor .btn')]);
+  assert.equal(descarga.suggestedFilename(), 'datos.json');
+  const privado = readFileSync(await descarga.path(), 'utf8');
+  assert.doesNotMatch(privado, /reservada|example|Proyecto/);
+  await nueva.contexto.close();
+
+  const { pagina, contexto, externas, errores } = await abrir({ ruta: '/privado/', privado });
+  await pagina.fill('#entrar input', 'clave equivocada');
+  await pagina.click('#entrar .btn');
+  await pagina.getByText('Clave incorrecta').waitFor();
+  assert.equal(await pagina.isVisible('#abierto'), false);
+  await pagina.fill('#entrar input', clave);
+  await pagina.click('#entrar .btn');
+  await pagina.locator('#abierto').waitFor();
+  assert.equal(await pagina.innerText('#tarjetas h3'), 'Proyecto <b>uno</b>');
+  assert.equal(await pagina.getAttribute('#tarjetas a', 'href'), 'https://example.com/uno');
+  await pagina.click('#editar');
+  assert.equal(await pagina.getByLabel('Descripción').inputValue(), 'Descripción reservada');
+  await pagina.reload();
+  assert.equal(await pagina.isVisible('#abierto'), false);
+  assert.deepEqual([externas, errores], [[], []]);
+  await contexto.close();
+});
+
+test('el encabezado entra en un renglón desde 561 px', async () => {
+  for (const width of [561, 920, 1121, 1280]) {
+    const { pagina, contexto } = await abrir({ ruta: '/en/', viewport: { width, height: 700 } });
+    assert.ok(await pagina.evaluate(() => document.querySelector('header').offsetHeight) < 100, `${width} px`);
+    await contexto.close();
+  }
+});
+
 test('el tema elegido se aplica y se recuerda', async () => {
   const { pagina, contexto } = await abrir({ colorScheme: 'light' });
   const fondo = () => pagina.evaluate(() => getComputedStyle(document.body).backgroundColor);
@@ -238,7 +299,7 @@ test('el tema elegido se aplica y se recuerda', async () => {
 });
 
 test('sin desborde horizontal en 320 px y con página 404 propia', async () => {
-  for (const ruta of ['/', '/privacidad.html', '/en/', '/en/privacy.html', '/no-existe']) {
+  for (const ruta of ['/', '/privacidad.html', '/en/', '/en/privacy.html', '/privado/', '/no-existe']) {
     const { pagina, contexto, errores } = await abrir({ ruta, viewport: { width: 320, height: 640 } });
     assert.ok(await pagina.evaluate(() => document.documentElement.scrollWidth <= innerWidth), ruta);
     if (ruta === '/no-existe') assert.match(await pagina.innerText('h1'), /No encontramos/);

@@ -21,22 +21,23 @@
 <link rel="stylesheet" href="/assets/estilos.css">
 <script src="/assets/tema.js"></script>
 <script src="/assets/config.js" defer></script>
+<script src="/assets/portada.js" defer></script>
 <script src="/assets/consulta.js" defer></script>
 <script src="/assets/proyectos.js" defer></script>
 <script src="/assets/medicion.js" defer></script>
 </head>
 <body>
 <a class="saltar" href="#principal">Ir al contenido</a>
-<header><div class="brand">Estudio Parque.</div><nav aria-label="Navegación"><a href="#servicios" data-evento="nav_servicios">Servicios</a><a href="#estudio" data-evento="nav_estudio">El estudio</a><a href="#preguntas" data-evento="nav_preguntas">Preguntas</a><a href="#proyectos" data-evento="nav_proyectos" id="nav-proyectos" hidden>Proyectos</a><a href="#contacto" data-evento="nav_contacto">Contacto</a></nav><div class="ajustes"><a class="idioma" href="/en/" hreflang="en" lang="en" data-evento="idioma_en">English</a><button type="button" class="tema" id="tema" hidden>Modo oscuro</button></div></header>
+<header><div class="brand">Estudio Parque.</div><nav id="navegacion" aria-label="Navegación"><a href="#servicios" data-evento="nav_servicios">Servicios</a><a href="#estudio" data-evento="nav_estudio">El estudio</a><a href="#pasos" data-evento="nav_pasos">Cómo trabajamos</a><a href="#preguntas" data-evento="nav_preguntas">Preguntas</a><a href="#proyectos" data-evento="nav_proyectos" id="nav-proyectos" hidden>Proyectos</a><a href="#contacto" data-evento="nav_contacto">Contacto</a></nav><div class="ajustes"><a class="idioma" href="/en/" hreflang="en" lang="en" data-evento="idioma_en">English</a><button type="button" class="tema" id="tema" hidden>Modo oscuro</button><button type="button" class="tema" id="menu" aria-controls="navegacion" aria-expanded="false" hidden>Menú</button></div></header>
 <main id="principal">
-<section class="hero" data-seccion="inicio"><div class="tag">Contabilidad · Impuestos · Gestión</div><h1>Los números<br>no mienten.</h1><p><strong>Nosotros tampoco.</strong> Contabilidad clara para emprendedores, profesionales y comercios: qué tenés que pagar, qué no y por qué.</p><a class="btn" href="#servicios" data-evento="cta_servicios">Ver qué hacemos</a></section>
+<section class="hero" data-seccion="inicio"><canvas id="numeros" aria-hidden="true"></canvas><div class="tag">Contabilidad · Impuestos · Gestión</div><h1>Los números<br>no mienten.</h1><p><strong>Nosotros tampoco.</strong> Contabilidad clara para emprendedores, profesionales y comercios: qué tenés que pagar, qué no y por qué.</p><a class="btn" href="#servicios" data-evento="cta_servicios">Ver qué hacemos</a></section>
 <section id="servicios" data-seccion="servicios"><div class="tag">Qué hacemos</div><h2>Cuatro cosas. Bien hechas.</h2><div class="grid"><article class="tile"><div class="tag">01 / Profesionales</div><h3>Monotributo</h3><p>Alta, recategorización, facturación y seguimiento. Si estás en la categoría equivocada, te lo decimos.</p></article>
 <article class="tile"><div class="tag">02 / Comercios</div><h3>Impuestos</h3><p>Ingresos Brutos, declaraciones juradas y calendario fiscal. Los vencimientos no esperan.</p></article>
 <article class="tile"><div class="tag">03 / Digital</div><h3>E-commerce</h3><p>Vender por internet también paga impuestos. Ordenamos tus ventas digitales y lo que tributan.</p></article>
 <article class="tile"><div class="tag">04 / Gestión</div><h3>Asesoramiento contable</h3><p>Facturar no es ganar. Si el lunes entra plata y el viernes no queda, el problema no es el viernes. Lo miramos con tus números.</p></article>
 </div></section>
 <section class="muted" id="estudio" data-seccion="estudio"><div class="tag">El estudio</div><h2>Somos buenos en esto. Y no nos las sabemos todas.</h2><p>Si algo está mal, te lo decimos. Si no nos necesitás, también. Y si no sabemos la respuesta, la buscamos: no la inventamos.</p><p>Parque Avellaneda, Ciudad de Buenos Aires. Virtual o presencial, con cita previa.</p></section>
-<section class="frases" data-seccion="frases"><div class="tag">Tres frases</div><h2>Acá no vas a escuchar esto.</h2><ul><li>«Quedate tranquilo, después lo vemos.»</li><li>«Es muy técnico, no lo vas a entender.»</li><li>«Siempre se hizo así.»</li></ul></section>
+<section class="frases" data-seccion="frases"><div class="tag">Tres frases</div><h2>Acá no vas a escuchar esto.</h2><ul><li><span>«Quedate tranquilo, después lo vemos.»</span></li><li><span>«Es muy técnico, no lo vas a entender.»</span></li><li><span>«Siempre se hizo así.»</span></li></ul></section>
 <section id="pasos" data-seccion="pasos"><div class="tag">Cómo trabajamos</div><h2>Tres pasos. Cero vueltas.</h2><ol class="grid pasos">
 <li class="tile"><h3>Hablamos</h3><p>De 15 a 20 minutos, gratis. Nos contás qué pasa y te decimos si podemos ayudarte.</p></li>
 <li class="tile"><h3>Te pasamos el precio</h3><p>Antes de empezar, no después. Depende del alcance y de las obligaciones de tu actividad.</p></li>
@@ -90,6 +91,6 @@
 <div id="enviar"></div>
 </form>
 </details>
-<footer>Estudio Parque · Buenos Aires, Argentina · <a href="/privacidad.html">Privacidad</a></footer>
+<footer>Estudio Parque · Buenos Aires, Argentina · <a href="/privacidad.html">Privacidad</a> · <a href="/privado/" rel="nofollow">Acceso privado</a></footer>
 </body>
 </html>

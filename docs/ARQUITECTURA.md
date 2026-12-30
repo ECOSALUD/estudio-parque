@@ -27,6 +27,8 @@ Si la analítica se cae, el sitio sigue funcionando igual.
 | `assets/tema.js` | Modo claro y oscuro |
 | `assets/config.js` | Versión, contacto, otros proyectos e identificador de medición |
 | `assets/consulta.js` | Guía de preparación, botones de contacto y formulario. No guarda datos: arma el mensaje y abre WhatsApp o el correo |
+| `assets/portada.js` | Menú, sección actual y animación de portada |
+| `privado/`, `assets/privado.js` | Zona privada: `datos.json` contiene solo texto cifrado |
 | `assets/proyectos.js` | Tarjetas de «Otros proyectos» |
 | `assets/medicion.js` | Eventos y tiempo activo |
 | `infra/analitica` | Umami, PostgreSQL, mantenimiento y túnel opcional |

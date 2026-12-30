@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Acceso privado | Estudio Parque</title>
+<meta name="description" content="Zona privada.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/estilos.css">
+<script src="/assets/tema.js"></script>
+<script src="/assets/privado.js" defer></script>
+</head>
+<body>
+<a class="saltar" href="#principal">Ir al contenido</a>
+<header><a class="brand" href="/">Estudio Parque.</a><button type="button" class="tema" id="tema" hidden>Modo oscuro</button></header>
+<main id="principal"><section class="privado">
+<h1 class="chico">Acceso privado</h1>
+<p role="status" id="aviso"></p>
+<form id="entrar" hidden>
+<label>Clave<input type="password" name="clave" autocomplete="current-password" required></label>
+<button class="btn">Entrar</button>
+</form>
+<div id="abierto" hidden>
+<div class="grid" id="tarjetas"></div>
+<div class="acciones"><button type="button" class="btn" id="editar">Editar proyectos</button> <button type="button" class="btn" id="bloquear">Bloquear</button></div>
+</div>
+<form id="editor" hidden>
+<h2 class="chico">Tus proyectos</h2>
+<div id="filas"></div>
+<button type="button" class="tema" id="agregar">Agregar otro proyecto</button>
+<label>Clave para cifrar<input type="password" name="clave" autocomplete="new-password" minlength="16" required></label>
+<label>Repetir la clave<input type="password" name="repetida" autocomplete="new-password" minlength="16" required></label>
+<p class="nota">Mínimo 16 caracteres; lo mejor son cinco o seis palabras al azar. Si la perdés, nadie puede recuperar el contenido. No guardes acá claves ni datos de clientes.</p>
+<button class="btn">Cifrar y descargar</button>
+</form>
+<button type="button" class="tema" id="crear" hidden>Crear mi lista por primera vez</button>
+<div id="subir" hidden><h2 class="chico">Último paso: publicarlo</h2><p>Se descargó <strong>datos.json</strong>, ya cifrado. <a href="https://github.com/ECOSALUD/estudio-parque/upload/main/privado" rel="noopener">Subilo a la carpeta «privado» en GitHub</a> y tocá «Commit changes». En unos minutos lo abrís acá con tu clave.</p></div>
+<noscript><p>Esta sección necesita JavaScript para descifrar el contenido.</p></noscript>
+</section></main>
+<footer>Estudio Parque · Buenos Aires, Argentina</footer>
+</body>
+</html>
