@@ -8,6 +8,7 @@
 - Sección «Acá no vas a escuchar esto».
 - Sección «Otros proyectos», oculta hasta cargarlos en `assets/config.js`.
 - Ventanita flotante con formulario de consulta (nombre, correo, teléfono, tipo y consulta), visible solo con datos de contacto cargados. Arma el mensaje y lo abre en WhatsApp o correo.
+- Tablero de cobertura de salud en CABA en `/tablero-salud/`, sin enlace desde la portada y con `noindex`.
 
 ### Cambiado
 - Textos con voz propia en los dos idiomas. Los servicios y las condiciones son los mismos.

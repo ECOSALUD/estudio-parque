@@ -1,0 +1,2 @@
+#espera{margin:0;padding:.5rem 1rem;font:14px system-ui,sans-serif;color:#191919;background:#eaf3fe}
+body:has(iframe) #espera{display:none}

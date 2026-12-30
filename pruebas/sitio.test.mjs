@@ -1,7 +1,7 @@
 // Controles estáticos del sitio. Sin dependencias: npm test
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { calcular } from '../herramientas/cumplimiento.mjs';
 
 const leer = (ruta) => readFileSync(new URL(`../${ruta}`, import.meta.url), 'utf8');
@@ -87,4 +87,11 @@ test('matriz de cumplimiento válida, con evidencia existente y resumen al día'
   const { errores, markdown } = calcular();
   assert.deepEqual(errores, []);
   assert.equal(leer('docs/cumplimiento/RESUMEN.md'), markdown, 'ejecutar: npm run cumplimiento');
+});
+
+test('tablero de salud completo y fuera de los buscadores', () => {
+  assert.match(leer('tablero-salud/index.html'), /name="robots" content="noindex"/);
+  for (const ruta of ['app.json', 'shinylive-sw.js', 'shinylive/webr/R.wasm', 'shinylive/webr/packages/metadata.rds']) assert.ok(existe(`tablero-salud/${ruta}`), ruta);
+  const paquetes = readdirSync(new URL('../tablero-salud/shinylive/webr/packages', import.meta.url));
+  assert.ok(paquetes.some((p) => p.startsWith('plotly_') && p.endsWith('.tgz')), 'faltan los .tgz: git add -f tablero-salud');
 });

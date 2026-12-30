@@ -16,6 +16,10 @@ Abrir <http://127.0.0.1:8080>. Requiere Python 3; las pruebas requieren Node 22 
 npm test
 ```
 
+## Tablero de salud
+
+`tablero-salud/` es una app Shiny compilada con Shinylive: R corre en el navegador. Es un resultado generado: no se edita a mano, se reemplaza la carpeta completa. Su código está en el repositorio privado `tfi-cobertura-salud-caba` (`compilar_tablero.py`). `.gitignore` descarta los `.tgz`, que el tablero necesita: agregarla con `git add -f tablero-salud`. No usa la CSP del resto del sitio, porque Shinylive necesita código en línea y WebAssembly.
+
 ## Documentación
 
 - [Arquitectura y alcance](docs/ARQUITECTURA.md)
