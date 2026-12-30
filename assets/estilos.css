@@ -110,4 +110,4 @@ main section:not(.hero)>h2,.tile,.frases li{animation:aparecer linear both;anima
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 /* Celular: al bajar queda fijo solo el renglón del menú. */
-@media (max-width:480px){header{top:-62px}}
+@media (max-width:560px){header{top:-62px}}
