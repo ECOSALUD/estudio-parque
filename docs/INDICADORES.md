@@ -13,6 +13,8 @@ Fuente de todos: base de Umami, alimentada por `assets/medicion.js`. Se actualiz
 | Interés en servicios | Evento `cta_servicios` ÷ visitantes | Eventos |
 | Interés en contacto | Evento `nav_contacto` ÷ visitantes. Indicador provisorio hasta que exista un canal de contacto | Eventos |
 | Preguntas consultadas | Evento `pregunta_abierta` por `pregunta` | Eventos |
+| Situación de los visitantes | Eventos `preparar_*` (guía «qué tener a mano»); no cuenta la opción inicial si no se toca | Eventos |
+| Consultas iniciadas | Eventos `contacto_whatsapp` y `contacto_correo` ÷ visitantes. Mide clics, no mensajes enviados | Eventos |
 | Utilidad percibida | `opinion` con `util = si` ÷ total de `opinion` | Eventos |
 | Velocidad de carga | LCP, INP, CLS, FCP y TTFB | Rendimiento |
 | Errores | Errores de JavaScript por versión | Errores |

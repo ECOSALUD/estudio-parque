@@ -2,11 +2,11 @@
 
 Esfuerzo: S (horas), M (días).
 
-## V0.3: puesta en marcha
+## V0.4: puesta en marcha
 
 | Tarea | Tipo | Prioridad | Esfuerzo | Criterio de aceptación |
 |---|---|---|---|---|
-| Publicar un canal de contacto | Historia | Alta | S | Un visitante puede escribir al estudio desde el sitio y el clic se mide |
+| Cargar los datos de contacto en `assets/config.js` (los botones ya están hechos) | Historia | Alta | S | Un visitante puede escribir al estudio desde el sitio y el clic se mide |
 | Instalar la analítica en el servidor | Tarea | Alta | S | Una visita real aparece en el panel y este no es accesible desde Internet |
 | Proteger `main` y exigir las pruebas | Riesgo | Alta | S | No se puede publicar sin pull request aprobado por las pruebas |
 | Copiar los respaldos fuera del servidor | Riesgo | Alta | S | Se restaura una copia tomada del destino externo |

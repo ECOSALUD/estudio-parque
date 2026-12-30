@@ -27,7 +27,7 @@ for (const pagina of paginas) {
     for (const [, destino] of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
       if (destino.startsWith('#')) assert.ok(ids.includes(destino.slice(1)), destino);
       else if (destino.startsWith('/')) assert.ok(existe(destino === '/' ? 'index.html' : destino.slice(1)), destino);
-      else assert.ok(destino.startsWith('https://estudioparque.com.ar/'), `recurso externo inesperado: ${destino}`);
+      else assert.ok(['https://estudioparque.com.ar/', 'https://www.arca.gob.ar', 'https://www.agip.gob.ar', 'https://www.argentina.gob.ar'].some((u) => destino.startsWith(u)), `recurso externo inesperado: ${destino}`);
     }
   });
 
@@ -53,6 +53,12 @@ test('versión, dominio y sitemap coinciden', () => {
   assert.ok(leer('CHANGELOG.md').includes(`## [${config.version}]`));
   assert.equal(config.medicion.dominios, leer('CNAME').trim());
   for (const [, url] of leer('sitemap.xml').matchAll(/<loc>https:\/\/estudioparque\.com\.ar\/([^<]*)/g)) assert.ok(existe(url || 'index.html'), url);
+});
+
+test('los datos de contacto, si existen, tienen formato válido', () => {
+  const { whatsapp, correo } = config.contacto;
+  assert.match(whatsapp, /^(\d{11,15})?$/);
+  assert.match(correo, /^([^\s@?&]+@[^\s@?&]+\.[a-z]+)?$/);
 });
 
 test('lo que no es la web queda fuera de la publicación', () => {

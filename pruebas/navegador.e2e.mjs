@@ -16,7 +16,7 @@ let navegador;
 before(async () => { navegador = await chromium.launch(); });
 after(() => navegador.close());
 
-async function abrir({ activa = false, ruta = '/', noRastrear = false, ...opciones } = {}) {
+async function abrir({ activa = false, contacto = '', ruta = '/', noRastrear = false, ...opciones } = {}) {
   const contexto = await navegador.newContext({
     // Umami descarta navegadores automatizados por su User-Agent.
     userAgent: 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36', ...opciones,
@@ -30,6 +30,7 @@ async function abrir({ activa = false, ruta = '/', noRastrear = false, ...opcion
       const hay = existsSync(archivo);
       let cuerpo = readFileSync(hay ? archivo : new URL('../404.html', import.meta.url), 'utf8');
       if (activa && url.pathname === '/assets/config.js') cuerpo = cuerpo.replace("idSitio: ''", `idSitio: '${UMAMI_ID}'`);
+      if (contacto && url.pathname === '/assets/config.js') cuerpo = cuerpo.replace(/contacto: \{.*\}/, contacto);
       return r.fulfill({ status: hay ? 200 : 404, body: cuerpo, contentType: `${TIPOS[hay ? archivo.pathname.split('.').pop() : 'html']}; charset=utf-8` });
     }
     externas.push(url.href);
@@ -123,6 +124,40 @@ test('la inactividad no suma tiempo', async () => {
 test('respeta «No rastrear»', async () => {
   const { contexto, externas } = await abrir({ activa: true, noRastrear: true });
   assert.deepEqual(externas, []);
+  await contexto.close();
+});
+
+test('la guía muestra solo la lista elegida y la copia', async () => {
+  const { pagina, contexto, errores } = await abrir({ permissions: ['clipboard-read', 'clipboard-write'] });
+  const visibles = () => pagina.locator('[data-lista]:visible h3').allInnerTexts();
+  assert.deepEqual(await visibles(), ['Voy a empezar una actividad']);
+  await pagina.getByLabel('Tengo un comercio').check();
+  assert.deepEqual(await visibles(), ['Tengo un comercio']);
+  await pagina.click('#copiar');
+  await pagina.getByText('Lista copiada').waitFor();
+  const copiado = await pagina.evaluate(() => navigator.clipboard.readText());
+  assert.match(copiado, /^Tengo un comercio\n- Constancias[^]*recibos de sueldo$/);
+  assert.deepEqual(errores, []);
+  await contexto.close();
+});
+
+test('sin JavaScript se ven todas las listas', async () => {
+  const { pagina, contexto } = await abrir({ javaScriptEnabled: false });
+  assert.equal(await pagina.locator('[data-lista]:visible').count(), 4);
+  assert.equal(await pagina.isVisible('#copiar'), false);
+  await contexto.close();
+});
+
+test('los botones de contacto aparecen solo con datos cargados', async () => {
+  const vacio = await abrir();
+  assert.equal(await vacio.pagina.isVisible('#canales'), false);
+  await vacio.contexto.close();
+  const { pagina, contexto } = await abrir({ contacto: "contacto: { whatsapp: '5491100000000', correo: 'prueba@example.com' }" });
+  assert.equal(await pagina.getByText('Próximamente').count(), 0);
+  await pagina.getByLabel('Vendo por internet').check();
+  const wa = await pagina.getByRole('link', { name: 'Escribir por WhatsApp' }).getAttribute('href');
+  assert.ok(wa.startsWith('https://wa.me/5491100000000?text=') && decodeURIComponent(wa).includes('Vendo por internet'));
+  assert.match(await pagina.getByRole('link', { name: 'Enviar un correo' }).getAttribute('href'), /^mailto:prueba@example\.com\?subject=/);
   await contexto.close();
 });
 
