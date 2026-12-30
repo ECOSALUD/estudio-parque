@@ -78,6 +78,18 @@ test('cada proyecto cargado está completo y usa https', () => {
   }
 });
 
+test('zona privada: sin medición, sin indexar y con datos solo cifrados', () => {
+  const html = leer('privado/index.html');
+  assert.match(html, /noindex/);
+  assert.doesNotMatch(html, /medicion|analitica/);
+  assert.match(html, /script-src 'self'; connect-src 'self';/);
+  const datos = JSON.parse(leer('privado/datos.json'));
+  if (Object.keys(datos).length === 0) return;
+  assert.deepEqual(Object.keys(datos).sort(), ['cifrado', 'iteraciones', 'iv', 'sal', 'version']);
+  assert.ok(datos.iteraciones >= 600000);
+  assert.match(datos.cifrado, /^[A-Za-z0-9+/]+=*$/);
+});
+
 test('lo que no es la web queda fuera de la publicación', () => {
   const excluidos = leer('_config.yml').match(/exclude: \[(.*)\]/)[1].split(', ');
   for (const ruta of ['AGENTS.md', 'CLAUDE.md', 'docs', 'infra', 'pruebas', 'herramientas', 'package.json']) assert.ok(excluidos.includes(ruta), ruta);

@@ -6,12 +6,12 @@ Generado por `npm run cumplimiento` a partir de `matriz.json`. No editar a mano.
 
 | Categoría | Implementado | Verificado |
 |---|---|---|
-| **General** | 65 % (22/34) | 47 % (16/34) |
+| **General** | 66 % (23/35) | 49 % (17/35) |
 | Analítica | 57 % (4/7) | 43 % (3/7) |
 | Auditoría | 0 % (0/1) | 0 % (0/1) |
 | Trazabilidad | — | — |
 | Datos | — | — |
-| Seguridad | 60 % (3/5) | 60 % (3/5) |
+| Seguridad | 67 % (4/6) | 67 % (4/6) |
 | Observabilidad | 50 % (2/4) | 50 % (2/4) |
 | Documentos | — | — |
 | Interoperabilidad | — | — |
@@ -44,6 +44,7 @@ Generado por `npm run cumplimiento` a partir de `matriz.json`. No editar a mano.
 | Secretos fuera del repositorio y clave de fábrica reemplazada | Seguridad | Aplica | Alta | Verificado | infra/analitica/instalar.sh, infra/analitica/.env.example | Bajo | Titular del proyecto | 0.2 |
 | Privacidad: aviso, minimización, No rastrear y retención de 14 meses | Seguridad | Aplica | Alta | Verificado | privacidad.html, pruebas/navegador.e2e.mjs, infra/analitica/mantenimiento.sh | Medio | Titular del proyecto | 0.2 |
 | Revisión legal del aviso de privacidad (Ley 25.326) | Seguridad | Aplica | Media | Pendiente | Requiere revisión profesional | Medio | Titular del proyecto | 0.4 |
+| Zona privada con contenido cifrado (AES-256-GCM) | Seguridad | Aplica | Media | Verificado | assets/privado.js, pruebas/navegador.e2e.mjs, docs/adr/0002-zona-privada-cifrada.md | Medio | Titular del proyecto | 0.5 |
 | Autenticación y roles en el sitio público | Seguridad | No aplica | — | No aplica | El sitio no tiene cuentas | — | — | — |
 | Segundo factor en el panel de analítica | Seguridad | Aplica | Media | Pendiente | Umami lo permite; se activa al instalar | Medio | Titular del proyecto | 0.4 |
 | Registro de errores y rendimiento del sitio | Observabilidad | Aplica | Media | Verificado | assets/medicion.js | Bajo | Titular del proyecto | 0.2 |
