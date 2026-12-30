@@ -5,8 +5,12 @@
 ### Agregado
 - Versión en inglés en `/en/` y selector de idioma.
 - WhatsApp del estudio.
+- Sección «Acá no vas a escuchar esto».
 - Sección «Otros proyectos», oculta hasta cargarlos en `assets/config.js`.
 - Ventanita flotante con formulario de consulta (nombre, correo, teléfono, tipo y consulta), visible solo con datos de contacto cargados. Arma el mensaje y lo abre en WhatsApp o correo.
+
+### Cambiado
+- Textos con voz propia en los dos idiomas. Los servicios y las condiciones son los mismos.
 
 ## [0.3.0] - 2026-12-30
 

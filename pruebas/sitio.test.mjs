@@ -50,10 +50,10 @@ test('español e inglés tienen la misma estructura y se enlazan entre sí', () 
   }
 });
 
-test('se conserva el contenido publicado originalmente', () => {
+test('los datos y servicios del estudio están en la página', () => {
   const html = leer('index.html');
   for (const texto of ['Monotributo', 'Impuestos', 'E-commerce', 'Asesoramiento contable', '¿Puedo recibir atención virtual?',
-    '¿Cómo se definen los honorarios?', '¿La primera reunión tiene costo?', 'con cita previa', 'solicitud de reuniones']) {
+    '¿Cuánto cobran?', '¿La primera reunión se paga?', '15 a 20 minutos', 'antes de empezar', 'con cita previa', 'Ingresos Brutos']) {
     assert.ok(html.includes(texto), texto);
   }
 });

@@ -71,7 +71,7 @@
     });
   }
   if (enlaces.length) {
-    canales.previousElementSibling.textContent = t('Escribinos y coordinamos una reunión de orientación, virtual o presencial.', 'Write to us and we will arrange an introductory meeting, online or in person.');
+    canales.previousElementSibling.textContent = t('Contanos el problema como te salga. Ordenarlo es nuestro trabajo.', 'Tell us the problem in your own words. Sorting it out is our job.');
     canales.hidden = false;
     ventanita.hidden = false;
     formulario.addEventListener('input', function () { formulario.elements.correo.setCustomValidity(''); });
